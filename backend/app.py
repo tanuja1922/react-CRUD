@@ -4,33 +4,32 @@ from models import db, Item
 from sqlalchemy.exc import IntegrityError
 
 app = Flask(__name__)
-CORS(app)  # ✅ Allows React frontend to access Flask API
+CORS(app)  # Allow React frontend
 
-# ✅ PostgreSQL Database Config
-app.config['SQLALCHEMY_DATABASE_URI'] = 'postgresql://postgres:Mohuda%401234@localhost:5432/flask_crud'
+# PostgreSQL configuration
+app.config['SQLALCHEMY_DATABASE_URI'] = 'postgresql://postgres:1234@localhost:5432/user'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
-# ✅ Initialize Database
 db.init_app(app)
 
 with app.app_context():
-    db.create_all()
+    db.create_all()  # Create table if not exists
 
-# ✅ ROUTES
+# ---------------- Routes ----------------
 
-# Get all items
+# Get all users
 @app.route('/api/items', methods=['GET'])
 def get_items():
     items = Item.query.all()
     return jsonify([i.to_dict() for i in items])
 
-# Get single item
+# Get single user
 @app.route('/api/items/<int:item_id>', methods=['GET'])
 def get_item(item_id):
     item = Item.query.get_or_404(item_id)
     return jsonify(item.to_dict())
 
-# Create item (with unique email check)
+# Create user
 @app.route('/api/items', methods=['POST'])
 def create_item():
     data = request.get_json()
@@ -42,7 +41,6 @@ def create_item():
 
     new_item = Item(name=name, mail=mail)
     db.session.add(new_item)
-
     try:
         db.session.commit()
         return jsonify(new_item.to_dict()), 201
@@ -50,7 +48,7 @@ def create_item():
         db.session.rollback()
         return jsonify({'error': 'Email already exists'}), 400
 
-# Update item (with unique email handling)
+# Update user
 @app.route('/api/items/<int:item_id>', methods=['PUT'])
 def update_item(item_id):
     item = Item.query.get_or_404(item_id)
@@ -66,7 +64,7 @@ def update_item(item_id):
         db.session.rollback()
         return jsonify({'error': 'Email already exists'}), 400
 
-# Delete item
+# Delete user
 @app.route('/api/items/<int:item_id>', methods=['DELETE'])
 def delete_item(item_id):
     item = Item.query.get_or_404(item_id)
